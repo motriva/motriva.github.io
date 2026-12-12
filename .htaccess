@@ -1,0 +1,6 @@
+# For Apache or cPanel hosting
+AddType application/manifest+json .webmanifest
+AddType application/json .json
+<Files "sw.js">
+  Header set Cache-Control "no-cache"
+</Files>

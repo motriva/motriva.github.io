@@ -1,0 +1,30 @@
+{
+  "id": "./",
+  "name": "MOTRIVA",
+  "short_name": "MOTRIVA",
+  "description": "Track fuel, service, costs and documents for every car and motorbike you own.",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["utilities", "productivity", "finance"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/home.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Vehicle dashboard" },
+    { "src": "screenshots/fuel.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Fuel log and efficiency" },
+    { "src": "screenshots/insights.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Spending insights" },
+    { "src": "screenshots/passport.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Vehicle history passport" }
+  ],
+  "shortcuts": [
+    { "name": "Fuel log", "url": "./#fuel", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Service", "url": "./#service", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
