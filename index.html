@@ -29,6 +29,27 @@ button{cursor:pointer}
 </head>
 <body>
 <style>
+#splash{position:fixed;inset:0;z-index:60;background:radial-gradient(90% 60% at 50% 30%,#123a39 0%,#0b1220 70%),#0b1220;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#e9eef6;transition:opacity .35s ease,visibility .35s}
+#splash.out{opacity:0;visibility:hidden}
+#splash svg{width:96px;height:96px;animation:sp-pop .5s cubic-bezier(.2,.9,.3,1.3) both}
+#splash .sp-m{stroke-dasharray:76;stroke-dashoffset:76;animation:sp-draw .55s .1s ease-out forwards}
+#splash .sp-d{opacity:0;transform:translateY(-14px);transform-box:fill-box;animation:sp-drop .35s .55s cubic-bezier(.3,1.6,.5,1) forwards}
+#splash .sp-n{font:800 22px/1 Manrope,system-ui,sans-serif;letter-spacing:.32em;margin-right:-.32em;opacity:0;animation:sp-up .4s .45s ease-out forwards}
+#splash .sp-t{font:500 13px/1.4 Manrope,system-ui,sans-serif;color:#8fa3bd;opacity:0;animation:sp-up .4s .6s ease-out forwards}
+@keyframes sp-draw{to{stroke-dashoffset:0}}
+@keyframes sp-drop{to{opacity:1;transform:none}}
+@keyframes sp-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sp-pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash .sp-m{stroke-dashoffset:0}#splash .sp-d,#splash .sp-n,#splash .sp-t{opacity:1;transform:none}}
+</style>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#121b2d"/><path class="sp-m" d="M11 34V15l13 13 13-13v19" fill="none" stroke="#2fd4bb" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle class="sp-d" cx="24" cy="36" r="2.6" fill="#e9eef6"/></svg><div class="sp-n">MOTRIVA</div><div class="sp-t">Your vehicle. Complete control.</div></div>
+<script>
+{const sp=document.getElementById('splash');let gone=false;
+const hide=()=>{if(gone)return;gone=true;sp.classList.add('out');setTimeout(()=>sp.remove(),400)};
+const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+setTimeout(hide,rm?350:950);sp.addEventListener('click',hide);}
+</script>
+<style>
 .app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:92px}
 @media(min-width:600px){.app{margin:24px auto;min-height:calc(100vh - 48px);border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden;border:1px solid var(--ln)}}
 header.top{display:flex;align-items:center;gap:10px;padding:14px 16px;position:sticky;top:0;z-index:5;background:var(--bg)}
@@ -1002,7 +1023,7 @@ VIEWS.settings=()=>{
    <button class="row" id="im"><div class="ic">${ic('down')}</div><div class="grow"><b>Restore backup</b><div class="sm mut">Paste a JSON backup</div></div></button>
    <button class="row" id="rs"><div class="ic" style="color:var(--dn)">${ic('more')}</div><div class="grow"><b style="color:var(--dn)">${S.demo?'Clear demo data and start fresh':'Delete all data'}</b><div class="sm mut">Removes everything from this browser</div></div></button>
   </div>
-  <p class="sm mut" style="margin:16px 2px"><a href="privacy.html" style="color:var(--tl)">Privacy policy</a> · MOTRIVA 1.0.0 test build · ${S.demo?'Showing sample data':'Your data'}</p>`;
+  <p class="sm mut" style="margin:16px 2px"><a href="privacy.html" style="color:var(--tl)">Privacy policy</a> · MOTRIVA 1.0.1 test build · ${S.demo?'Showing sample data':'Your data'}</p>`;
   const ib=$('#inst');if(ib)ib.onclick=async()=>{const p=window.__mtvPrompt;if(!p)return;p.prompt();try{await p.userChoice}catch(e){}window.__mtvPrompt=null;ib.hidden=true};
   const f=$('#pf');
   f.country.onchange=()=>{const c=COUNTRIES.find(x=>x[0]===f.country.value);f.currency.value=c[2];f.dist.value=c[4];f.vol.value=c[5];f.eff.value=c[6]};
