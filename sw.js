@@ -1,6 +1,6 @@
 // MOTRIVA service worker. Change VERSION on every release so users get the new files.
-const VERSION = 'motriva-v1.0.1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './privacy.html',
+const VERSION = 'motriva-v1.1.0';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './privacy.html', './config.js', './cloud.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -28,8 +28,16 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Google Fonts: serve from cache, refresh in the background.
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+  // Account settings file: always try the network first so a new config is picked up.
+  if (url.origin === self.location.origin && url.pathname.endsWith('/config.js')) {
+    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; })
+      .catch(() => caches.match(req)));
+    return;
+  }
+
+  // Google Fonts and the Firebase library: serve from cache, refresh in the background.
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' ||
+      (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/'))) {
     e.respondWith(caches.open(VERSION).then(async c => {
       const hit = await c.match(req);
       const net = fetch(req).then(res => { if (res.ok || res.type === 'opaque') c.put(req, res.clone()); return res; }).catch(() => hit);

@@ -26,6 +26,7 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--tl);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="config.js"></script>
 </head>
 <body>
 <style>
@@ -237,7 +238,8 @@ let S=null;
 const blank=()=>({v:1,profile:{onboarded:false},vehicles:[],activeId:null,fuel:[],services:[],expenses:[],reminders:[],docs:[],odolog:[],demo:false,share:{fuel:true,services:true,expenses:false,docs:false}});
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.v)S=blank();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save: storage is full or blocked')}};
+let quiet=false;
+const save=()=>{if(!quiet)S.mod=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save: storage is full or blocked')}if(!quiet)window.dispatchEvent(new Event('mtv-saved'))};
 
 // ---------- utils ----------
 const $=s=>document.querySelector(s);
@@ -246,6 +248,7 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const pad=n=>String(n).padStart(2,'0');
 const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>ds(new Date());
+const WARN=()=>+(S&&S.profile&&S.profile.warnDays||30);
 const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
 const addM=(s,n)=>{const d=pd(s);d.setMonth(d.getMonth()+n);return ds(d)};
@@ -329,11 +332,11 @@ function remStat(r){
   const kl=dueOdo!=null?dueOdo-cur:null,dl=dueDate?dDiff(today(),dueDate):null;
   let st='ok';
   if((kl!=null&&kl<0)||(dl!=null&&dl<0))st='over';
-  else if((kl!=null&&kl<=Math.max(300,r.km*.1))||(dl!=null&&dl<=30))st='soon';
+  else if((kl!=null&&kl<=Math.max(300,r.km*.1))||(dl!=null&&dl<=WARN()))st='soon';
   return {r,v,last,dueOdo,dueDate,kl,dl,st};
 }
 const remsFor=vid=>S.reminders.filter(r=>r.vid===vid).map(remStat).filter(Boolean).sort((a,b)=>({over:0,soon:1,ok:2}[a.st]-{over:0,soon:1,ok:2}[b.st]));
-function docStat(d){if(!d.expiry)return {st:'none',dl:null};const dl=dDiff(today(),d.expiry);return {st:dl<0?'over':dl<=30?'soon':'ok',dl}}
+function docStat(d){if(!d.expiry)return {st:'none',dl:null};const dl=dDiff(today(),d.expiry);return {st:dl<0?'over':dl<=WARN()?'soon':'ok',dl}}
 function dueTxt(x){
   const p=[];
   if(x.kl!=null)p.push(x.kl<0?num(dOut(-x.kl))+' '+DU()+' over':num(dOut(x.kl))+' '+DU()+' left');
@@ -398,7 +401,7 @@ function route(){return (location.hash||'#home').slice(1)}
 function go(r){if(location.hash==='#'+r)render();else location.hash=r}
 function shell(){
   const v=V();
-  $('#top').innerHTML=`<div class="brand">${LOGO(30)}<span class="bt">MOTRIVA</span>${S.demo?'<span class="demo">DEMO DATA</span>':''}</div>`+(v?`<button class="chip vsw" id="vsw" aria-label="Switch vehicle"><span>${esc(vname(v))}</span>${ic('down')}</button>`:'');
+  $('#top').innerHTML=`<div class="brand">${LOGO(30)}<span class="bt">MOTRIVA</span></div>`+(v?`<button class="chip vsw" id="vsw" aria-label="Switch vehicle"><span>${esc(vname(v))}</span>${ic('down')}</button>`:'');
   const r=route(),top=['garage','passport','docs','assistant','settings'].includes(r)?'more':r;
   $('#nav').innerHTML=NAV.map(([k,l,i])=>`<a href="#${k}" class="${top===k?'on':''}" ${top===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></a>`).join('');
   const b=$('#vsw');if(b)b.onclick=pickVehicle;
@@ -646,23 +649,25 @@ function onboarding(){
   ${vehArt('car')}
   <h1>Your vehicle.<br>Your intelligence.<br>Complete control.</h1>
   <p>Fuel, service, costs and documents for every car and bike you own. One clean record you can trust and share.</p>
-  <button class="btn full" id="st">Set up my garage</button>
-  <p class="sm" style="margin:18px 0 0">Or explore with sample data from:</p>
-  <div class="regs">${Object.entries(PRESETS).map(([k,p])=>`<button data-k="${k}">${p.label}<small>${p.sub}</small></button>`).join('')}</div></section>`;
+  ${cloudOn()?`<button class="btn full" id="cu">Create free account</button>
+  <button class="btn full ghost" id="ci">Sign in</button>
+  <button class="lnk" id="st" style="margin:16px auto 0;display:block;color:#9fb0c8">Continue without an account</button>
+  <p class="sm" style="margin:10px 0 0;color:#8fa3bd;text-align:center">With an account, your records are saved safely and come back when you sign in on any phone.</p>`
+  :`<button class="btn full" id="st">Set up my garage</button>`}</section>`;
     el.querySelector('#st').onclick=()=>{OB.step=1;onboarding()};
-    el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{loadDemo(b.dataset.k);location.hash='home';render();toast('Sample data loaded. You can clear it in Settings.')});
+    const cu=el.querySelector('#cu'),ci=el.querySelector('#ci');
+    if(cu)cu.onclick=()=>authSheet('up');
+    if(ci)ci.onclick=()=>authSheet('in');
     return;}
   if(s===1){const c=COUNTRIES.find(x=>x[0]===(d.country||'US'));
     el.innerHTML=`<section class="onb">${steps}<h1 style="margin:16px 0 4px">Where do you drive?</h1><p>We set units from your country. You can change each one.</p><form id="f" novalidate>
     ${inp('name','Your first name','text',d.name||'')}
-    ${sel('lang','Language',[['en','English'],['ur','اردو (coming soon)'],['ar','العربية (coming soon)'],['de','Deutsch (coming soon)']],'en')}
     ${sel('country','Country or region',COUNTRIES.map(x=>[x[0],x[1]]),c[0])}
     <div class="fr">${sel('currency','Currency',CURR,d.currency||c[2])}${sel('dist','Distance',[['km','Kilometres'],['mi','Miles']],d.dist||c[4])}</div>
     <div class="fr">${sel('vol','Fuel volume',[['L','Litres'],['galUS','US gallons'],['galUK','UK gallons']],d.vol||c[5])}${sel('eff','Efficiency',[['kmL','km/L'],['L100','L/100km'],['mpgUS','mpg (US)'],['mpgUK','mpg (UK)']],d.eff||c[6])}</div>
     <button class="btn full" style="margin-top:20px">Continue</button></form></section>`;
     const f=el.querySelector('#f');
     f.country.onchange=()=>{const c2=COUNTRIES.find(x=>x[0]===f.country.value);f.currency.value=c2[2];f.dist.value=c2[4];f.vol.value=c2[5];f.eff.value=c2[6]};
-    f.lang.onchange=()=>{if(f.lang.value!=='en'){f.lang.value='en';toast('Only English is ready in this prototype')}};
     f.onsubmit=ev=>{ev.preventDefault();const x=Object.fromEntries(new FormData(f));const c2=COUNTRIES.find(y=>y[0]===x.country);Object.assign(d,x,{locale:c2[3]});OB.step=2;onboarding()};
     return;}
   // step 2: first vehicle
@@ -731,7 +736,7 @@ VIEWS.home=()=>{
   ${ins.length?`<div class="sec"><h2>Insights</h2><span class="sm mut">From your records</span></div><div class="card" style="padding:4px 16px">${ins.map(t=>`<div class="ins"><i></i><span>${esc(t)}</span></div>`).join('')}</div>`:''}
   <div class="sec"><h2>Recent activity</h2><a href="#passport">History</a></div>
   <div class="card" style="padding:4px 16px">${act.length?act.map((a,i)=>`<button class="row" data-a="${i}"><div class="ic">${ic(a.i)}</div><div class="grow"><b>${esc(a.t)}</b><div class="sm mut">${fdate(a.d)} · ${esc(a.s)}</div></div><div class="rt">${a.a?money(a.a):''}</div></button>`).join(''):'<div class="empty">Nothing logged yet. Start with your next fill-up.</div>'}</div>
-  ${S.demo?'<p class="sm mut" style="margin:14px 2px">All records shown are sample data for this demo.</p>':''}`;
+  `;
   const V2=$('#view');
   const qa={af:()=>fuelForm(),as:()=>serviceForm(),ae:()=>expenseForm(),am:mileageForm,ad:()=>docForm(),ah:()=>go('passport')};
   V2.querySelectorAll('[data-q]').forEach(b=>b.onclick=qa[b.dataset.q]);
@@ -901,7 +906,7 @@ function reportSheet(v){
     if(sh.fuel)h+=`<h4>Fuel summary</h4>${tbl([['Fill-ups logged',String(fl.length)],['Average efficiency',fc.avg?effTxt(fc.avg,v):'Not enough data']])}`;
     if(sh.expenses)h+=`<h4>Running costs</h4>${tbl(ex.map(r=>[fdate(r.date),r.cat,money(r.amount)]))}`;
     if(sh.docs)h+=`<h4>Documents on file</h4>${tbl(dc.map(d=>[d.cat,d.name,d.expiry?'Valid until '+fdate(d.expiry):'—']))}`;
-    h+=`<p style="margin-top:14px;color:#555">All entries were recorded by the owner in MOTRIVA. They have not been checked by a workshop, dealer or authority.${S.demo?' This report uses sample demo data.':''}</p></div>`;
+    h+=`<p style="margin-top:14px;color:#555">All entries were recorded by the owner in MOTRIVA. They have not been checked by a workshop, dealer or authority.</p></div>`;
     return h;
   };
   openSheet('History report',`<p class="sm mut" style="margin-top:0">Choose what to include. Service history and odometer are always useful to a buyer. Costs are private by default.</p>
@@ -920,10 +925,10 @@ VIEWS.docs=()=>{
   const list=S.docs.map(d=>({d,...docStat(d)})).sort((a,b)=>({over:0,soon:1,ok:2,none:3}[a.st]-{over:0,soon:1,ok:2,none:3}[b.st]));
   const groups={};for(const x of list){const k=x.d.vid?vname(vby(x.d.vid))||'Removed vehicle':'Personal';(groups[k]=groups[k]||[]).push(x)}
   $('#view').innerHTML=`<h1 class="h1">Documents</h1>
-  <div class="grid3" style="margin-top:10px"><div class="stat"><span class="sm mut">Expired</span><b style="color:var(--dn)">${list.filter(x=>x.st==='over').length}</b></div><div class="stat"><span class="sm mut">Within 30 days</span><b style="color:var(--wr)">${list.filter(x=>x.st==='soon').length}</b></div><div class="stat"><span class="sm mut">Stored</span><b>${list.length}</b></div></div>
+  <div class="grid3" style="margin-top:10px"><div class="stat"><span class="sm mut">Expired</span><b style="color:var(--dn)">${list.filter(x=>x.st==='over').length}</b></div><div class="stat"><span class="sm mut">Within ${WARN()} days</span><b style="color:var(--wr)">${list.filter(x=>x.st==='soon').length}</b></div><div class="stat"><span class="sm mut">Stored</span><b>${list.length}</b></div></div>
   <button class="btn full" style="margin-top:12px" id="add">${ic('plus')}Add document</button>
   ${Object.entries(groups).map(([g,xs])=>`<div class="sec"><h2>${esc(g)}</h2></div><div class="card" style="padding:4px 16px">${xs.map(x=>`<button class="row" data-id="${x.d.id}"><div class="ic">${ic('doc')}</div><div class="grow"><b>${esc(x.d.name)}</b><div class="sm mut">${esc(x.d.cat)}${x.d.expiry?' · '+(x.dl<0?'expired '+fdate(x.d.expiry):'until '+fdate(x.d.expiry)):''}${x.d.img?' · photo':''}</div></div>${stPill(x.st)}</button>`).join('')}</div>`).join('')||'<div class="empty">No documents yet.</div>'}
-  <div class="note">Renewal alerts show on the home screen 30 days before expiry. Phone notifications need the installed app. Categories are general so they fit any country.</div>`;
+  <div class="note">Renewal alerts show on the home screen ${WARN()} days before expiry. You can change this in Settings. Categories are general so they fit any country.</div>`;
   $('#add').onclick=()=>docForm();
   $('#view').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>docForm(S.docs.find(r=>r.id===b.dataset.id)));
 };
@@ -1003,40 +1008,139 @@ VIEWS.assistant=()=>{
 VIEWS.settings=()=>{
   const p=P();
   $('#view').innerHTML=`<h1 class="h1">Settings</h1>
+  <div class="sec"><h2>Account</h2></div>
+  <div class="card" id="acct"></div>
+  <div class="sec"><h2>Profile and units</h2></div>
   <div class="card"><form id="pf" novalidate>
    ${inp('name','Your name','text',p.name)}
    ${sel('country','Country or region',COUNTRIES.map(x=>[x[0],x[1]]),p.country)}
    <div class="fr">${sel('currency','Currency',CURR,p.currency)}${sel('dist','Distance',[['km','Kilometres'],['mi','Miles']],p.dist)}</div>
    <div class="fr">${sel('vol','Fuel volume',[['L','Litres'],['galUS','US gallons'],['galUK','UK gallons']],p.vol)}${sel('eff','Efficiency',[['kmL','km/L'],['L100','L/100km'],['mpgUS','mpg (US)'],['mpgUK','mpg (UK)']],p.eff)}</div>
-   ${sel('lang','Language',[['en','English']],'en')}
-   <p class="sm mut">Records are stored in metric and shown in your units, so switching never changes your data. Changing currency only changes the symbol. It does not convert old amounts.</p>
-   <button class="btn full" style="margin-top:8px">Save preferences</button></form></div>
-  <div class="sec"><h2>Plans</h2></div>
-  <div class="plan"><div style="display:flex;justify-content:space-between"><b>Free</b>${p.plan!=='pro'?'<span class="pill p-ok">Current</span>':''}</div><ul><li>Up to 2 vehicles</li><li>Fuel, service, expenses, documents</li><li>Reminders and insights</li><li>No ads</li></ul></div>
-  <div class="plan pro"><div style="display:flex;justify-content:space-between"><b>Premium</b><span class="pill p-n">Price not set</span></div><ul><li>Unlimited vehicles and family sharing</li><li>Cloud backup and sync</li><li>PDF passport reports</li><li>Receipt scanning and voice entry</li></ul><button class="btn sec2 full" style="margin-top:12px" id="pro">Learn about Premium</button><p class="sm mut" id="prom"></p></div>
-  <div class="sec"><h2>Privacy and data</h2></div>
+   <div class="fr">${sel('theme','Theme',[['system','Same as phone'],['light','Light'],['dark','Dark']],p.theme||'system')}${sel('warnDays','Warn me before due',[['7','7 days'],['14','14 days'],['30','30 days'],['60','60 days']],String(p.warnDays||30))}</div>
+   <p class="sm mut">"Warn me before due" sets when documents and date-based reminders turn to "Due soon". Records are stored in metric and shown in your units, so switching units never changes your data. Changing currency only changes the symbol. It does not convert old amounts.</p>
+   <button class="btn full" style="margin-top:8px">Save settings</button></form></div>
+  <div class="sec"><h2>Your data</h2></div>
   <div class="card" style="padding:4px 16px">
-   <div class="row"><div class="ic">${ic('shield')}</div><div class="grow"><b>Where your data lives</b><div class="sm mut">Only on this device. Nothing is sent anywhere. No account, no tracking. Uninstalling the app or clearing site data deletes it, so export a backup regularly.</div></div></div>
    <button class="row" id="inst" ${window.__mtvPrompt?'':'hidden'}><div class="ic">${ic('down')}</div><div class="grow"><b>Install MOTRIVA</b><div class="sm mut">Add to your home screen. Works offline.</div></div></button>
-   <div class="row"><div class="ic">${ic('hist')}</div><div class="grow"><b>Cloud sync</b><div class="sm mut">Not available in this prototype. Planned for Stage 5.</div></div><span class="pill p-n">Off</span></div>
-   <button class="row" id="ex"><div class="ic">${ic('doc')}</div><div class="grow"><b>Export backup</b><div class="sm mut">Copy all records as JSON</div></div></button>
-   <button class="row" id="im"><div class="ic">${ic('down')}</div><div class="grow"><b>Restore backup</b><div class="sm mut">Paste a JSON backup</div></div></button>
-   <button class="row" id="rs"><div class="ic" style="color:var(--dn)">${ic('more')}</div><div class="grow"><b style="color:var(--dn)">${S.demo?'Clear demo data and start fresh':'Delete all data'}</b><div class="sm mut">Removes everything from this browser</div></div></button>
+   <button class="row" id="ex"><div class="ic">${ic('doc')}</div><div class="grow"><b>Export backup</b><div class="sm mut">Copy all records as text you can keep</div></div></button>
+   <button class="row" id="im"><div class="ic">${ic('down')}</div><div class="grow"><b>Restore backup</b><div class="sm mut">Paste a backup to replace current records</div></div></button>
+   <button class="row" id="rs"><div class="ic" style="color:var(--dn)">${ic('more')}</div><div class="grow"><b style="color:var(--dn)">Delete all records</b><div class="sm mut" id="rsn"></div></div></button>
   </div>
-  <p class="sm mut" style="margin:16px 2px"><a href="privacy.html" style="color:var(--tl)">Privacy policy</a> · MOTRIVA 1.0.1 test build · ${S.demo?'Showing sample data':'Your data'}</p>`;
+  <div class="sec"><h2>About</h2></div>
+  <div class="card" style="padding:4px 16px">
+   <a class="row" href="privacy.html" style="color:inherit;text-decoration:none"><div class="ic">${ic('shield')}</div><div class="grow"><b>Privacy policy</b><div class="sm mut">What is stored and where</div></div><span class="mut">›</span></a>
+   <div class="row"><div class="ic">${ic('bell')}</div><div class="grow"><b>Contact</b><div class="sm mut">motriva2@gmail.com</div></div></div>
+   <div class="row"><div class="ic">${ic('spark')}</div><div class="grow"><b>MOTRIVA 1.1.0</b><div class="sm mut">Free test version</div></div></div>
+  </div>`;
+  drawAcct();
   const ib=$('#inst');if(ib)ib.onclick=async()=>{const p=window.__mtvPrompt;if(!p)return;p.prompt();try{await p.userChoice}catch(e){}window.__mtvPrompt=null;ib.hidden=true};
   const f=$('#pf');
   f.country.onchange=()=>{const c=COUNTRIES.find(x=>x[0]===f.country.value);f.currency.value=c[2];f.dist.value=c[4];f.vol.value=c[5];f.eff.value=c[6]};
-  f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));const c=COUNTRIES.find(x=>x[0]===d.country);Object.assign(S.profile,d,{name:d.name.trim(),locale:c[3]});save();render();toast('Preferences saved')};
-  $('#pro').onclick=()=>{$('#prom').textContent='Payments are not connected in this prototype. Nothing will be charged. Billing comes through Google Play and the App Store in Stage 5.'};
+  f.theme.onchange=()=>applyTheme(f.theme.value);
+  f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));const c=COUNTRIES.find(x=>x[0]===d.country);Object.assign(S.profile,d,{name:d.name.trim(),locale:c[3],warnDays:+d.warnDays});save();applyTheme();render();toast('Settings saved')};
   $('#ex').onclick=()=>{const j=JSON.stringify(S);openSheet('Backup',`<p class="sm mut" style="margin-top:0">Keep this text somewhere safe. It holds all your records${S.docs.some(d=>d.img)?', including document photos':''}.</p><textarea style="width:100%;min-height:220px;border:1px solid var(--ln);border-radius:12px;background:var(--sf2);padding:10px;font-size:12px" readonly>${esc(j)}</textarea><div class="acts"><button class="btn" id="cpj">Copy</button></div>`,el=>{el.querySelector('#cpj').onclick=async()=>{try{await navigator.clipboard.writeText(j);toast('Backup copied')}catch(e){toast('Copy blocked. Select the text and copy it.')}}})};
-  $('#im').onclick=()=>openSheet('Restore backup',`<form id="f" novalidate>${fld('j','Paste backup JSON','<textarea name="j"></textarea>')}<p class="sm mut">This replaces everything currently stored.</p><div class="acts"><button class="btn">Restore</button></div></form>`,el=>{const ff=el.querySelector('#f');ff.onsubmit=e=>{e.preventDefault();let o;try{o=JSON.parse(ff.j.value)}catch(x){}if(!errs(ff,(!o||!o.v||!Array.isArray(o.vehicles))?{j:'That is not a MOTRIVA backup.'}:{}))return;S=o;save();closeSheet();location.hash='home';render();toast('Backup restored')}});
-  let armed=false;$('#rs').onclick=()=>{if(!armed){armed=true;$('#rs').querySelector('b').textContent='Tap again to delete everything';return}try{localStorage.removeItem(KEY)}catch(e){}S=blank();OB={step:0,d:{}};location.hash='';render()};
+  $('#im').onclick=()=>openSheet('Restore backup',`<form id="f" novalidate>${fld('j','Paste backup text','<textarea name="j"></textarea>')}<p class="sm mut">This replaces everything currently stored${signedIn()?', on this phone and in your account':''}.</p><div class="acts"><button class="btn">Restore</button></div></form>`,el=>{const ff=el.querySelector('#f');ff.onsubmit=e=>{e.preventDefault();let o;try{o=JSON.parse(ff.j.value)}catch(x){}if(!errs(ff,(!o||!o.v||!Array.isArray(o.vehicles))?{j:'That is not a MOTRIVA backup.'}:{}))return;const own=S.owner;S=o;S.owner=own;S.demo=false;save();closeSheet();applyTheme();location.hash='home';render();toast('Backup restored')}});
+  $('#rsn').textContent=signedIn()?'Removes records from this phone and from your account. Your account stays.':'Removes everything from this phone.';
+  let armed=false;$('#rs').onclick=async()=>{if(!armed){armed=true;$('#rs').querySelector('b').textContent='Tap again to delete all records';return}
+    if(signedIn()){try{await window.MTVCloud.wipe()}catch(e){toast(e.message||'Could not delete account records. Check your internet.');return}}
+    const own=S.owner;try{localStorage.removeItem(KEY)}catch(e){}S=blank();if(own&&signedIn())S.owner=own;quiet=true;save();quiet=false;OB={step:0,d:{}};location.hash='';render();toast('All records deleted')};
 };
 
+// ---------- theme ----------
+function applyTheme(t){t=t||P().theme||'system';const r=document.documentElement;if(t==='system')delete r.dataset.theme;else r.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eef1f5':'#0b1220'}
+
+// ---------- accounts ----------
+const cloudOn=()=>!!(window.MOTRIVA_FIREBASE&&window.MOTRIVA_FIREBASE.apiKey);
+const signedIn=()=>!!(window.MTVCloud&&window.MTVCloud.user);
+const ago=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':fdate(ds(new Date(t)))};
+function drawAcct(){
+  const el=$('#acct');if(!el)return;const C=window.MTVCloud;
+  if(!cloudOn()){el.innerHTML=`<p style="margin:0"><b>Accounts are not switched on in this version.</b></p><p class="sm mut" style="margin:6px 0 0">Your records are saved only on this phone. Use Export backup to keep a copy.</p>`;return}
+  if(!C||C.status==='loading'){el.innerHTML=`<p class="mut" style="margin:0">Connecting to your account…</p>`;return}
+  if(C.status==='unavailable'){el.innerHTML=`<p style="margin:0"><b>Account service not reachable</b></p><p class="sm mut" style="margin:6px 0 0">${esc(C.error||'Check your internet and open the app again.')} Your records are safe on this phone.</p>`;return}
+  if(!C.user){el.innerHTML=`<p style="margin:0"><b>You are not signed in</b></p><p class="sm mut" style="margin:6px 0 12px">Create a free account to keep your records safe if you lose or change your phone. Sign in on a new phone and everything comes back.</p><div class="acts" style="margin-top:0"><button class="btn sec2" id="a-in">Sign in</button><button class="btn" id="a-up">Create account</button></div>`;
+    $('#a-in').onclick=()=>authSheet('in');$('#a-up').onclick=()=>authSheet('up');return}
+  const st={synced:['p-ok','Saved to your account'+(C.last?' · '+ago(C.last):'')],syncing:['p-n','Saving…'],waiting:['p-wr','Waiting for internet. Saved on this phone.'],error:['p-dn',C.error||'Could not save to your account'],idle:['p-n','Ready']}[C.status]||['p-n','Ready'];
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>${esc(C.user.email)}</b><div style="margin-top:6px"><span class="pill ${st[0]}">${esc(st[1])}</span></div></div></div>
+   <p class="sm mut" style="margin:10px 0 0">Your records save to your account automatically. Document photos stay on this phone only.</p>
+   <div class="card" style="padding:4px 16px;margin-top:12px;background:var(--sf2)">
+    <button class="row" id="a-sync"><div class="grow"><b>Save now</b><div class="sm mut">Send your latest records to your account</div></div></button>
+    <button class="row" id="a-pw"><div class="grow"><b>Change password</b><div class="sm mut">We email you a secure link</div></div></button>
+    <button class="row" id="a-out"><div class="grow"><b>Sign out</b><div class="sm mut">Removes records from this phone. They stay in your account.</div></div></button>
+    <button class="row" id="a-del"><div class="grow"><b style="color:var(--dn)">Delete account</b><div class="sm mut">Deletes your account and all records in it</div></div></button>
+   </div>`;
+  $('#a-sync').onclick=async()=>{await C.push(true);toast(C.status==='synced'?'Saved to your account':C.status==='waiting'?'No internet. Will save when you are online.':(C.error||'Could not save'))};
+  $('#a-pw').onclick=async()=>{try{await C.reset(C.user.email);toast('Password link sent to '+C.user.email)}catch(e){toast(e.message)}};
+  $('#a-out').onclick=()=>openSheet('Sign out?',`<p style="margin-top:0">Your records will be removed from this phone. They stay safe in your account, and come back when you sign in again.</p><p class="sm mut" id="om"></p><div class="acts"><button class="btn sec2" id="oc">Cancel</button><button class="btn" id="oo">Sign out</button></div>`,s2=>{
+    s2.querySelector('#oc').onclick=closeSheet;
+    s2.querySelector('#oo').onclick=async ev=>{ev.target.disabled=true;s2.querySelector('#om').textContent='Saving your latest records first…';
+      const r=await C.signOut();if(!r.ok){s2.querySelector('#om').textContent=r.msg;ev.target.disabled=false;return}
+      closeSheet();try{localStorage.removeItem(KEY)}catch(e){}S=blank();quiet=true;save();quiet=false;applyTheme();OB={step:0,d:{}};location.hash='';render();toast('Signed out')}});
+  $('#a-del').onclick=()=>openSheet('Delete account',`<form id="f" novalidate><p style="margin-top:0">This permanently deletes your MOTRIVA account and every record saved in it. It also removes the records from this phone. This cannot be undone.</p>${inp('pw','Enter your password to confirm','password','','autocomplete="current-password"')}<div class="acts"><button type="button" class="btn sec2" id="dc">Cancel</button><button class="btn dng">Delete forever</button></div></form>`,s2=>{
+    s2.querySelector('#dc').onclick=closeSheet;const ff=s2.querySelector('#f');
+    ff.onsubmit=async ev=>{ev.preventDefault();if(!errs(ff,ff.pw.value?{}:{pw:'Enter your password.'}))return;const bt=ff.querySelector('.dng');bt.disabled=true;bt.textContent='Deleting…';
+      try{await C.deleteAccount(ff.pw.value)}catch(e){bt.disabled=false;bt.textContent='Delete forever';errs(ff,{pw:e.message});return}
+      closeSheet();try{localStorage.removeItem(KEY)}catch(e){}S=blank();quiet=true;save();quiet=false;applyTheme();OB={step:0,d:{}};location.hash='';render();toast('Account deleted')}});
+}
+function authSheet(mode){
+  const C=window.MTVCloud,T={up:'Create your free account',in:'Sign in',reset:'Reset password'}[mode];
+  openSheet(T,`<form id="f" novalidate>
+   ${mode==='up'?inp('nm','Your first name','text',P().name||'','autocomplete="given-name"'):''}
+   ${inp('em','Email','email','','autocomplete="email" inputmode="email"')}
+   ${mode!=='reset'?inp('pw',mode==='up'?'Password (at least 8 characters)':'Password','password','',`autocomplete="${mode==='up'?'new-password':'current-password'}"`):''}
+   ${mode==='reset'?'<p class="sm mut">We will email you a link to set a new password.</p>':''}
+   ${mode==='up'?'<p class="sm mut">By creating an account you agree that your records are stored in your account as described in the <a href="privacy.html" style="color:var(--tl)">privacy policy</a>.</p>':''}
+   <div class="acts"><button class="btn full" id="go">${mode==='up'?'Create account':mode==='in'?'Sign in':'Send reset link'}</button></div>
+   ${mode==='in'?'<p class="sm" style="text-align:center;margin:12px 0 0"><button type="button" class="lnk" id="fg">Forgot password?</button> · <button type="button" class="lnk" id="sw">Create an account</button></p>':''}
+   ${mode==='up'?'<p class="sm" style="text-align:center;margin:12px 0 0"><button type="button" class="lnk" id="sw">I already have an account</button></p>':''}
+  </form>`,el=>{
+    const f=el.querySelector('#f'),go=el.querySelector('#go');
+    const fg=el.querySelector('#fg'),sw=el.querySelector('#sw');
+    if(fg)fg.onclick=()=>authSheet('reset');if(sw)sw.onclick=()=>authSheet(mode==='in'?'up':'in');
+    f.onsubmit=async ev=>{ev.preventDefault();const em=f.em.value.trim(),pw=f.pw?f.pw.value:'',m={};
+      if(!/^\S+@\S+\.\S+$/.test(em))m.em='Enter a valid email address.';
+      if(mode==='up'&&pw.length<8)m.pw='Use at least 8 characters.';
+      if(mode==='in'&&!pw)m.pw='Enter your password.';
+      if(!errs(f,m))return;
+      if(!C||C.status==='loading'||C.status==='unavailable'){errs(f,{em:(C&&C.error)||'The account service is not ready. Check your internet and try again.'});return}
+      go.disabled=true;const old=go.textContent;go.textContent='Please wait…';
+      try{
+        if(mode==='reset'){await C.reset(em);closeSheet();toast('Reset link sent. Check your email.');return}
+        if(mode==='up'){const nm=f.nm.value.trim();await C.signUp(em,pw);if(nm)S.profile.name=nm;
+          if(P().onboarded){save();closeSheet();render();toast('Account created. Your records are being saved.')}
+          else{OB.d.name=nm;quiet=true;save();quiet=false;closeSheet();OB.step=1;onboarding();toast('Account created')}
+          return}
+        const r=await C.signIn(em,pw);
+        if(r==='conflict'){closeSheet();conflictSheet();return}
+        closeSheet();
+        if(r==='pulled'){location.hash='home';render();toast('Welcome back. Your records are here.')}
+        else if(!P().onboarded){OB.step=1;onboarding();toast('Signed in. This account has no records yet.')}
+        else{render();toast('Signed in. Your records are being saved.')}
+      }catch(e){go.disabled=false;go.textContent=old;errs(f,{[mode==='reset'||!f.pw?'em':(/password|credential/i.test(e.message)?'pw':'em')]:e.message})}
+    };
+  });
+}
+function conflictSheet(){
+  const C=window.MTVCloud,cf=C.conflict||{};
+  openSheet('Which records do you want?',`<p style="margin-top:0">Your account and this phone both have records.</p>
+   <div class="card" style="margin-top:8px"><b>In your account</b><div class="sm mut">${cf.cloudVehicles||0} vehicles · last saved ${cf.cloudMod?fdate(ds(new Date(cf.cloudMod))):'unknown'}</div></div>
+   <div class="card"><b>On this phone</b><div class="sm mut">${S.vehicles.length} vehicles · last changed ${S.mod?fdate(ds(new Date(S.mod))):'unknown'}</div></div>
+   <p class="sm mut">The records you do not choose will be replaced. Export a backup first if you are not sure.</p>
+   <div class="acts"><button class="btn sec2" id="kp">Keep phone records</button><button class="btn" id="ka">Use account records</button></div>`,el=>{
+    el.querySelector('#ka').onclick=async()=>{await C.resolve('cloud');closeSheet();location.hash='home';render();toast('Account records loaded')};
+    el.querySelector('#kp').onclick=async()=>{await C.resolve('local');closeSheet();render();toast('Phone records saved to your account')};
+  });
+}
+window.MTV={get:()=>S,
+  replace:o=>{const img={};for(const d of S.docs||[])if(d.img)img[d.id]=d.img;o.docs=(o.docs||[]).map(d=>({...d,img:d.img==='__local__'?(img[d.id]||''):(d.img||'')}));S=o;quiet=true;save();quiet=false;applyTheme();if(!$('#ov').classList.contains('on'))render()},
+  mark:(uid)=>{S.owner=uid;quiet=true;save();quiet=false},
+  isEmpty:()=>!S.vehicles.length};
+window.addEventListener('mtv-cloud',()=>{drawAcct();if(!P().onboarded&&OB.step===0&&!$('#ov').classList.contains('on'))onboarding()});
+applyTheme();
 render();
 }
 </script>
+<script type="module" src="cloud.js"></script>
 
 <script>
 {
