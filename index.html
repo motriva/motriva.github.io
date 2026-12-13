@@ -56,6 +56,30 @@ setTimeout(hide,rm?350:950);sp.addEventListener('click',hide);}
 header.top{display:flex;align-items:center;gap:10px;padding:14px 16px;position:sticky;top:0;z-index:5;background:var(--bg)}
 .brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.06em;font-size:15px;flex:none}
 @media(max-width:400px){.brand .bt{display:none}}
+button.brand{background:none;border:0;color:inherit;padding:4px 6px 4px 0;cursor:pointer;border-radius:12px;font:inherit;font-weight:800;letter-spacing:.06em;font-size:15px}
+button.brand:active{opacity:.7}
+.mbadge{width:8px;height:8px;border-radius:50%;background:var(--dn);margin-left:-6px;align-self:flex-start}
+.pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pick label.btn{flex:1;min-width:120px;cursor:pointer}
+.pick input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.pkp{display:flex;gap:10px;align-items:center;width:100%;margin-top:4px}
+.pkp img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--ln)}
+.mhead{display:flex;gap:12px;align-items:center;padding:6px 0 12px}
+.mav{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sf2);color:var(--tl)}
+.mav svg{width:22px;height:22px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.mgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border:1px solid var(--ln);border-radius:14px;background:var(--sf);color:inherit;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;text-align:center}
+.mgrid svg{width:22px;height:22px;color:var(--tl)}
+.ngrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ngrid a{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid var(--ln);border-radius:14px;background:var(--sf);color:inherit;text-decoration:none;font-weight:600;font-size:14px}
+.ngrid svg{width:20px;height:20px;color:var(--tl);flex:none}
+.seg{display:flex;border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.seg button{flex:1;padding:10px 4px;border:0;background:var(--sf);color:inherit;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--tl);color:#04231f}
+.lc{width:100%;height:170px;display:block}
+.calcbox{background:var(--sf2);border-radius:14px;padding:14px;margin-top:10px}
+.calcbox b.k{font-size:22px;display:block}
+
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:600;min-height:40px}
 .chip svg{width:18px;height:18px;flex:none}
 .vsw{margin-left:auto;max-width:58%}
@@ -251,7 +275,7 @@ let S=null;
 const blank=()=>({v:1,profile:{onboarded:false},vehicles:[],activeId:null,fuel:[],services:[],expenses:[],reminders:[],docs:[],odolog:[],trips:[],customTypes:[],demo:false,share:{fuel:true,services:true,expenses:false,docs:false}});
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.v)S=blank();
-function norm(o){for(const k of ['vehicles','fuel','services','expenses','reminders','docs','odolog','trips','customTypes'])if(!Array.isArray(o[k]))o[k]=[];if(!o.share)o.share={fuel:true,services:true,expenses:false,docs:false};if(!o.profile)o.profile={onboarded:false};return o}
+function norm(o){for(const k of ['vehicles','fuel','services','expenses','reminders','docs','odolog','trips','customTypes','places'])if(!Array.isArray(o[k]))o[k]=[];if(!o.share)o.share={fuel:true,services:true,expenses:false,docs:false};if(!o.profile)o.profile={onboarded:false};return o}
 norm(S);
 let quiet=false;
 const save=()=>{if(!quiet)S.mod=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save: storage is full or blocked')}if(!quiet)window.dispatchEvent(new Event('mtv-saved'))};
@@ -290,6 +314,12 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 
 // ---------- icons ----------
 const I={
+  pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  nav:'<path d="M3 11l18-8-8 18-2-8-8-2z"/>',
+  cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+  gauge:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
 fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3M7 8h5"/>',
 wrench:'<path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8M14.7 6.3L13 4.6a4 4 0 0 0-5 5L3 14.7 9.3 21"/>',
@@ -424,10 +454,10 @@ function route(){return (location.hash||'#home').slice(1)}
 function go(r){if(location.hash==='#'+r)render();else location.hash=r}
 function shell(){
   const v=V();
-  $('#top').innerHTML=`<div class="brand">${LOGO(30)}<span class="bt">MOTRIVA</span></div>`+(v?`<button class="chip vsw" id="vsw" aria-label="Switch vehicle"><span>${esc(vname(v))}</span>${ic('down')}</button>`:'');
-  const r=route(),top=['garage','passport','docs','assistant','settings','trips'].includes(r)?'more':r;
+  $('#top').innerHTML=`<button class="brand" id="logo" aria-label="Open menu">${LOGO(30)}<span class="bt">MOTRIVA</span>${cloudOn()&&!signedIn()?'<i class="mbadge"></i>':''}</button>`+(v?`<button class="chip vsw" id="vsw" aria-label="Switch vehicle"><span>${esc(vname(v))}</span>${ic('down')}</button>`:'');
+  const r=route(),top=['garage','passport','docs','assistant','settings','trips','analyzer','nearby'].includes(r)?'more':r;
   $('#nav').innerHTML=NAV.map(([k,l,i])=>`<a href="#${k}" class="${top===k?'on':''}" ${top===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></a>`).join('');
-  const b=$('#vsw');if(b)b.onclick=pickVehicle;
+  const b=$('#vsw');if(b)b.onclick=pickVehicle;const lg=$('#logo');if(lg)lg.onclick=menuSheet;
 }
 function render(){
   if(!P().onboarded){$('#top').innerHTML='';$('#nav').innerHTML='';$('#nav').style.display='none';return onboarding()}
@@ -441,12 +471,20 @@ window.addEventListener('hashchange',render);
 // ---------- sheet ----------
 function openSheet(title,html,mount){
   $('#sheet').innerHTML=`<div class="shd"><h3>${esc(title)}</h3><button class="x" id="sx" aria-label="Close">×</button></div>${html}`;
-  $('#ov').classList.add('on');$('#sx').onclick=closeSheet;if(mount)mount($('#sheet'));
+  $('#ov').classList.add('on');$('#sx').onclick=closeSheet;setupPickers($('#sheet'));if(mount)mount($('#sheet'));
   const f=$('#sheet').querySelector('input,select,textarea');if(f&&window.innerWidth>600)f.focus();
 }
 function closeSheet(){$('#ov').classList.remove('on')}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+const PICK=label=>`<div class="fld" data-f="file"><span>${label}</span><div class="pick"><label class="btn sec2">${ic('cam')}Take photo<input type="file" accept="image/*" capture="environment" data-pk></label><label class="btn sec2">${ic('img')}Choose from phone<input type="file" accept="image/*,.heic,.heif,.webp" data-pk></label><input type="file" name="file" hidden><div class="pkp" hidden><img alt=""><span class="sm mut grow"></span><button type="button" class="lnk pkx">Remove</button></div></div><i class="err" hidden></i></div>`;
+function setupPickers(root){root.querySelectorAll('.pick').forEach(pk=>{const hid=pk.querySelector('input[name=file]'),pv=pk.querySelector('.pkp'),er=pk.parentElement.querySelector('.err');
+  const clear=()=>{try{hid.value=''}catch(e){}pv.hidden=true};
+  pk.querySelectorAll('[data-pk]').forEach(inp=>inp.onchange=async()=>{const f=inp.files&&inp.files[0];inp.value='';if(!f)return;er.hidden=true;
+    let data;try{data=await compressImg(f,320)}catch(x){clear();er.textContent=/heic|heif/i.test(f.name+f.type)?'This is an iPhone HEIC photo, which this phone cannot open. Take a screenshot of it, or choose a JPG or PNG.':'This file could not be opened as a picture. Choose a JPG, PNG or WEBP photo.';er.hidden=false;return}
+    try{const dt=new DataTransfer();dt.items.add(f);hid.files=dt.files}catch(x){hid._f=f}
+    pv.querySelector('img').src=data;pv.querySelector('span').textContent=(f.name||'Photo')+' · '+Math.max(1,Math.round(f.size/1024))+' KB, will be made smaller';pv.hidden=false});
+  pk.querySelector('.pkx').onclick=clear});}
 const fld=(name,label,inner)=>`<label class="fld" data-f="${name}"><span>${label}</span>${inner}<i class="err" hidden></i></label>`;
 const inp=(name,label,type,val,extra='')=>fld(name,label,`<input name="${name}" type="${type}" value="${esc(val??'')}" ${extra}>`);
 const sel=(name,label,opts,val)=>fld(name,label,`<select name="${name}">${opts.map(o=>{const [k,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(k)}" ${String(k)===String(val)?'selected':''}>${esc(l)}</option>`}).join('')}</select>`);
@@ -477,7 +515,7 @@ function vehicleForm(v){
   ${inp('reg','Registration (optional)','text',e.reg,`placeholder="${esc(REGHINT[P().country]||'')}" autocapitalize="characters"`)}
   ${inp('odo0',`Odometer when added (${DU()})`,'number',e.odo0!=null?Math.round(dOut(e.odo0)):'','inputmode="decimal"')}
   ${inp('purchased','Purchase date (optional)','date',e.purchased)}
-  ${fld('file','Vehicle photo (optional)','<input name="file" type="file" accept="image/*">')}
+  ${PICK('Vehicle photo (optional)')}
   ${e.img?`<img class="thumb" src="${e.img}" alt="Saved vehicle photo"><label class="chk"><input type="checkbox" name="rmimg">Remove this photo</label>`:''}
   <div class="acts">${v?'<button type="button" class="btn dng" id="del">Delete</button>':''}<button class="btn">${v?'Save':'Add vehicle'}</button></div></form>`,el=>{
     delBtn(()=>{const id=v.id;for(const k of ['fuel','services','expenses','reminders','docs','odolog','trips'])S[k]=S[k].filter(r=>r.vid!==id);S.vehicles=S.vehicles.filter(x=>x.id!==id);if(S.activeId===id)S.activeId=null})(el);
@@ -522,7 +560,7 @@ function fuelForm(r,pre){
    ${fld('driver','Driver',`<input name="driver" list="drl" value="${esc(e.driver||'')}" autocomplete="off">`)}
    <datalist id="drl">${drivers.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
    ${fld('notes','Notes',`<textarea name="notes">${esc(e.notes||'')}</textarea>`)}
-   ${fld('file','Receipt photo','<input name="file" type="file" accept="image/*">')}
+   ${PICK('Receipt photo (optional)')}
    ${e.img?`<img class="thumb" src="${e.img}" alt="Saved receipt">`:''}
   </div>
   <div class="acts">${r?'<button type="button" class="btn dng" id="del">Delete</button>':''}<button class="btn">Save</button></div></form>`,el=>{
@@ -572,9 +610,9 @@ function fuelForm(r,pre){
       if(!(+d.qty>0))m.qty='Enter an amount above zero.';else if(vIn(+d.qty,vv)>400)m.qty='That looks too large for one fill.';
       if(d.cost===''||!(+d.cost>=0))m.cost='Enter the total.';
       if(+d.qty>0&&+d.cost>0&&+d.price>0&&Math.abs(d.price*d.qty-d.cost)>Math.max(1,d.cost*.02))m.cost='Price × quantity does not match this total. Check one of them.';
-      if(file&&file.size&&!/^image\//.test(file.type))m.file='Choose a photo file.';
+      
       if(!errs(f,m)){if(m.file||m.station){el.querySelector('#md').hidden=false}return}
-      let img=r?.img||'';if(file&&file.size)img=await compressImg(file);
+      let img=r?.img||'';if(file&&file.size){try{img=await compressImg(file)}catch(x){errs(f,{file:'Could not read that photo.'});return}}
       const rec={vid:d.vid,date:d.date,time:d.time||'',odo,qty:+vIn(+d.qty,vv).toFixed(3),cost:+(+d.cost).toFixed(2),full:!!d.full,missed:!!d.missed,ftype:d.ftype,station:(d.station||'').trim(),pay:d.pay||'',reason:d.reason||'Personal',driver:(d.driver||'').trim(),notes:(d.notes||'').trim(),img};
       let id;if(r){Object.assign(r,rec);id=r.id}else{id=uid();S.fuel.push({id,...rec})}
       save();closeSheet();render();
@@ -591,7 +629,7 @@ function serviceForm(r,pre){
   <div class="fr">${inp('date','Date','date',e.date)}${inp('odo',`Odometer (${DU()})`,'number',e.odo!=null?Math.round(dOut(e.odo)):'','inputmode="decimal"')}</div>
   <div class="fr">${inp('cost',`Cost (${P().currency})`,'number',e.cost??'','step="0.01" inputmode="decimal"')}${inp('shop','Workshop (optional)','text',e.shop)}</div>
   ${fld('notes','Notes (optional)',`<textarea name="notes">${esc(e.notes||'')}</textarea>`)}
-  ${fld('file','Receipt or invoice photo (optional)','<input name="file" type="file" accept="image/*">')}
+  ${PICK('Receipt or invoice photo (optional)')}
   ${e.img?`<img class="thumb" src="${e.img}" alt="Saved receipt">`:''}
   <div class="acts">${r?'<button type="button" class="btn dng" id="del">Delete</button>':''}<button class="btn">Save</button></div></form>`,el=>{
     delBtn(()=>{S.services=S.services.filter(x=>x.id!==r.id)})(el);
@@ -657,7 +695,7 @@ function docForm(r){
   openSheet(r?'Edit document':'Add document',`<form id="f" novalidate>
   ${sel('vid','Linked to',[['','Me (not a vehicle)'],...vehOpts()],e.vid??'')}${sel('cat','Category',DCATS,e.cat)}
   ${inp('name','Name','text',e.name)}${inp('expiry','Expiry date (optional)','date',e.expiry)}
-  ${fld('file','Photo of document (optional)','<input name="file" type="file" accept="image/*">')}
+  ${PICK('Photo of document (optional)')}
   ${e.img?`<img class="thumb" src="${e.img}" alt="Saved document photo">`:''}
   ${inp('notes','Notes (optional)','text',e.notes)}
   <p class="sm mut">In this prototype, photos are saved in this browser only. They are not encrypted.</p>
@@ -666,9 +704,9 @@ function docForm(r){
     const f=el.querySelector('#f');
     f.onsubmit=async ev=>{ev.preventDefault();const d=new FormData(f);const m={};const file=d.get('file');
       if(!String(d.get('name')).trim())m.name='Give the document a name.';
-      if(file&&file.size&&!/^image\//.test(file.type))m.file='Choose a photo file.';
+      
       if(!errs(f,m))return;
-      let img=e.img||'';if(file&&file.size){img=await compressImg(file)}
+      let img=e.img||'';if(file&&file.size){try{img=await compressImg(file)}catch(x){errs(f,{file:'Could not read that photo.'});return}}
       const rec={vid:d.get('vid')||null,cat:d.get('cat'),name:String(d.get('name')).trim(),expiry:d.get('expiry')||'',notes:String(d.get('notes')).trim(),img};
       if(r)Object.assign(r,rec);else S.docs.push({id:uid(),...rec});save();closeSheet();render();toast('Document saved')};
   });
@@ -855,6 +893,139 @@ VIEWS.trips=()=>{
   const c=$('#csv');if(c)c.onclick=async()=>{const q=x=>'"'+String(x||'').replace(/"/g,'""')+'"';const csv='date,vehicle,purpose,start,end,distance,unit,from,to,notes\n'+list.map(r=>[r.date,q(vname(v)),r.purpose,Math.round(dOut(r.start)),Math.round(dOut(r.end)),Math.round(dOut(r.end-r.start)),DU(),q(r.from),q(r.to),q(r.notes)].join(',')).join('\n');try{await navigator.clipboard.writeText(csv);toast('Trips copied as CSV')}catch(e){openSheet('Trips CSV',`<textarea style="width:100%;min-height:240px" readonly>${esc(csv)}</textarea>`)}};
 };
 
+// ---------- menu (opened from the logo) ----------
+function menuSheet(){
+  const C=window.MTVCloud,u=signedIn()?C.user.email:null,onSet=route()==='settings';
+  const th={system:'Theme: phone setting',dark:'Theme: dark',light:'Theme: light'}[P().theme||'system'];
+  const items=[['garage','car','Garage'],['fuel','fuel','Fuel'],['analyzer','gauge','Fuel analyzer'],['service','wrench','Service'],['trips','odo','Trip log'],['docs','doc','Documents'],['passport','shield','Passport'],['nearby','pin','Nearby'],['insights','chart','Insights'],['assistant','spark','Assistant'],['settings','gear','Settings'],['__th','spark',th]];
+  openSheet('Menu',`<div class="mhead"><div class="mav">${ic('user')}</div><div class="grow"><b>${esc(P().name||'Your profile')}</b><div class="sm mut">${u?esc(u):cloudOn()?'Not signed in. Records are on this phone only.':'Records are on this phone only.'}</div></div></div>
+  ${onSet?'':'<div class="card" id="acct" style="margin:0 0 12px"></div>'}
+  <div class="mgrid">${items.map(([k,i,l])=>`<button data-m="${k}">${ic(i)}<span>${esc(l)}</span></button>`).join('')}</div>
+  <div class="card" style="padding:4px 16px">
+   <button class="row" data-m="settings"><div class="ic">${ic('doc')}</div><div class="grow"><b>Backup and restore</b><div class="sm mut">Export or restore your records in Settings</div></div></button>
+   <a class="row" href="privacy.html" style="color:inherit;text-decoration:none"><div class="ic">${ic('shield')}</div><div class="grow"><b>Privacy policy</b></div></a>
+   <a class="row" href="mailto:motriva2@gmail.com?subject=MOTRIVA%20feedback" style="color:inherit;text-decoration:none"><div class="ic">${ic('bell')}</div><div class="grow"><b>Contact and feedback</b><div class="sm mut">motriva2@gmail.com</div></div></a>
+   <div class="row"><div class="ic">${LOGO(22)}</div><div class="grow"><b>MOTRIVA 1.3.0</b><div class="sm mut">Free test version</div></div></div>
+  </div>`,el=>{
+    if(!onSet)drawAcct();
+    el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;
+      if(k==='__th'){const n={system:'dark',dark:'light',light:'system'}[P().theme||'system'];S.profile.theme=n;save();applyTheme(n);closeSheet();menuSheet();return}
+      closeSheet();go(k)});
+  });
+}
+
+// ---------- nearby and navigation ----------
+const NAVAPPS=[['google','Google Maps'],['waze','Waze'],['sygic','Sygic']];
+function navUrl(app,o){const e=encodeURIComponent,has=o.lat!=null&&o.lat!==''&&o.lon!=null&&o.lon!=='';
+  if(app==='sygic'){if(has)return `com.sygic.aura://coordinate|${o.lon}|${o.lat}|drive`;return 'com.sygic.aura://search|'+e(o.addr||o.q)}
+  if(app==='waze'){if(has)return `https://waze.com/ul?ll=${o.lat},${o.lon}&navigate=yes`;return 'https://waze.com/ul?q='+e(o.addr||o.q)+(o.addr?'&navigate=yes':'')}
+  if(has)return `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lon}&travelmode=driving`;
+  if(o.addr)return 'https://www.google.com/maps/dir/?api=1&destination='+e(o.addr)+'&travelmode=driving';
+  return 'https://www.google.com/maps/search/?api=1&query='+e(o.q)}
+VIEWS.nearby=()=>{
+  const v=V(),app=P().nav||'google',bike=v&&v.cat==='motorcycle',pk=P().country==='PK';
+  const cats=[[isEV(v)?'EV charging station':'petrol pump',isEV(v)?'Charging':'Fuel station'],...(pk&&!isEV(v)&&!bike?[['CNG station','CNG station']]:[]),[bike?'motorcycle mechanic':'car mechanic workshop','Mechanic'],['tyre shop','Tyre shop'],['puncture repair','Puncture repair'],[bike?'motorcycle spare parts':'auto spare parts','Spare parts'],...(bike?[]:[['car wash','Car wash'],['parking','Parking']])];
+  const pl=S.places||[];
+  $('#view').innerHTML=`<h1 class="h1">Nearby and navigation</h1>
+  <div class="sec"><h2>Open directions in</h2></div>
+  <div class="seg" id="napp">${NAVAPPS.map(([k,l])=>`<button data-a="${k}" class="${app===k?'on':''}">${l}</button>`).join('')}</div>
+  <p class="sm mut" style="margin:8px 2px 0">MOTRIVA opens the app you pick. That app must be installed on your phone.${app==='sygic'?' Sygic works best with saved places that have a location.':''}</p>
+  <div class="sec"><h2>Find near me</h2></div>
+  <div class="ngrid">${cats.map(([q,l])=>`<a href="${esc(navUrl(app==='sygic'?'google':app,{q:q+' near me'}))}" target="_blank" rel="noopener">${ic('pin')}${esc(l)}</a>`).join('')}</div>
+  ${app==='sygic'?'<p class="sm mut" style="margin:8px 2px 0">Nearby search opens in Google Maps, because Sygic does not search near you from a link.</p>':''}
+  <div class="sec"><h2>Saved places</h2><button class="lnk" id="np">+ Add place</button></div>
+  <div class="card" style="padding:4px 16px">${pl.length?pl.map(x=>`<div class="row"><button class="ic" style="border:0;cursor:pointer" data-e="${x.id}" aria-label="Edit">${ic('pin')}</button><div class="grow" data-e="${x.id}" style="cursor:pointer"><b>${esc(x.name)}</b><div class="sm mut">${esc(x.addr||'')}${x.lat?(x.addr?' · ':'')+'Location saved':''}</div></div><a class="btn sec2" style="min-height:36px;padding:6px 12px;text-decoration:none" href="${esc(navUrl(app,x))}" target="_blank" rel="noopener">${ic('nav')}Go</a></div>`).join(''):'<div class="empty">Save your mechanic, favourite fuel station or home, and start directions in one tap.</div>'}</div>`;
+  const vw=$('#view');
+  vw.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{S.profile.nav=b.dataset.a;save();VIEWS.nearby()});
+  $('#np').onclick=()=>placeForm();
+  vw.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>placeForm(pl.find(x=>x.id===b.dataset.e)));
+};
+function placeForm(r){
+  const e=r||{name:'',addr:'',lat:'',lon:''};
+  openSheet(r?'Edit place':'Add place',`<form id="f" novalidate>
+  ${inp('name','Name','text',e.name,'placeholder="e.g. Ali Autos workshop"')}
+  ${inp('addr','Address (optional)','text',e.addr,'placeholder="e.g. Main Boulevard, Gulberg, Lahore"')}
+  <input type="hidden" name="lat" value="${esc(e.lat??'')}"><input type="hidden" name="lon" value="${esc(e.lon??'')}">
+  <button type="button" class="btn sec2 full" id="here">${ic('pin')}${e.lat?'Location saved. Update to where I am now':'Use where I am now'}</button>
+  <p class="sm mut" id="hm" style="margin:6px 2px 0">Stand at the place and tap this. Your location is saved only with this place.</p>
+  <div class="acts">${r?'<button type="button" class="btn dng" id="del">Delete</button>':''}<button class="btn">Save place</button></div></form>`,el=>{
+    delBtn(()=>{S.places=S.places.filter(x=>x.id!==r.id)})(el);
+    const f=el.querySelector('#f'),hm=el.querySelector('#hm');
+    el.querySelector('#here').onclick=()=>{if(!navigator.geolocation){hm.textContent='This phone does not share location with the app.';return}hm.textContent='Finding your location…';
+      navigator.geolocation.getCurrentPosition(p=>{f.lat.value=p.coords.latitude.toFixed(6);f.lon.value=p.coords.longitude.toFixed(6);hm.textContent=`Location saved (accurate to about ${Math.round(p.coords.accuracy)} m).`},
+        x=>{hm.textContent=x.code===1?'Location permission was refused. You can still save the address.':'Could not get your location. Try again outdoors.'},{enableHighAccuracy:true,timeout:15000})};
+    f.onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(f));const m={};
+      if(!d.name.trim())m.name='Give this place a name.';
+      if(!d.addr.trim()&&!d.lat)m.addr='Add an address, or save your location.';
+      if(!errs(f,m))return;
+      const rec={name:d.name.trim(),addr:d.addr.trim(),lat:d.lat,lon:d.lon};
+      if(r)Object.assign(r,rec);else S.places.push({id:uid(),...rec});
+      save();closeSheet();render();toast('Place saved')};
+  });
+}
+
+// ---------- fuel analyzer ----------
+function effVal(k,v){if(!k)return null;const L=P().eff==='L100';if(isEV(v))return L?100/k:dOut(k);switch(P().eff){case 'L100':return 100/k;case 'mpgUS':return k*2.352145833;case 'mpgUK':return k*2.824809363;default:return k}}
+function effIn(x,v){if(!x)return null;if(P().eff==='L100')return 100/x;if(isEV(v))return dIn(x);switch(P().eff){case 'mpgUS':return x/2.352145833;case 'mpgUK':return x/2.824809363;default:return x}}
+const effUnit=v=>effTxt(10,v).replace(/^[\d.,\s]+/,'');
+function lineChart(pts,avg,col){ // pts:[{y,l}]
+  const W=340,H=170,pl=34,pr=8,pt=10,pb=22;const ys=pts.map(p=>p.y).concat(avg!=null?[avg]:[]);let mn=Math.min(...ys),mx=Math.max(...ys);if(mx===mn){mx+=1;mn-=1}const pad=(mx-mn)*.12;mn-=pad;mx+=pad;
+  const X=i=>pl+(pts.length<2?0:i*(W-pl-pr)/(pts.length-1)),Y=y=>pt+(1-(y-mn)/(mx-mn))*(H-pt-pb);
+  const d=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.y).toFixed(1)).join(' ');
+  const ticks=[mx-pad,(mx+mn)/2,mn+pad];
+  return `<svg class="lc" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img">
+  ${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--ln)" stroke-width="1"/><text x="${pl-4}" y="${Y(t)+4}" text-anchor="end" font-size="10" fill="var(--mut)">${num(t,1)}</text>`).join('')}
+  ${avg!=null?`<line x1="${pl}" x2="${W-pr}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="var(--wr)" stroke-width="1.5" stroke-dasharray="5 4"/>`:''}
+  <path d="${d}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.y)}" r="3.2" fill="${col}"><title>${esc(p.l)}</title></circle>`).join('')}
+  ${pts.length?`<text x="${pl}" y="${H-6}" font-size="10" fill="var(--mut)">${esc(pts[0].s||'')}</text><text x="${W-pr}" y="${H-6}" text-anchor="end" font-size="10" fill="var(--mut)">${esc(pts[pts.length-1].s||'')}</text>`:''}
+  </svg>`}
+VIEWS.analyzer=()=>{
+  const v=V(),fc=fuelCalc(v.id),U=effUnit(v),lowBetter=P().eff==='L100';
+  const segs=fc.list.filter(r=>fc.eff[r.id]),avg=effVal(fc.avg,v);
+  const better=(a,b)=>lowBetter?a<b:a>b;
+  const pts=segs.map(r=>({y:effVal(fc.eff[r.id],v),l:fdate(r.date)+': '+effTxt(fc.eff[r.id],v),s:fdate(r.date)}));
+  let best=null,worst=null;for(const r of segs){const e=effVal(fc.eff[r.id],v);if(!best||better(e,best.e))best={r,e};if(!worst||better(worst.e,e))worst={r,e}}
+  const odd=segs.map(r=>({r,k:fc.eff[r.id]/fc.avg})).filter(x=>x.k<.85||x.k>1.25).slice(-5).reverse();
+  // monthly spend and price
+  const t=today(),months=[];for(let i=11;i>=0;i--){const d=new Date(t.slice(0,7)+'-15');d.setMonth(d.getMonth()-i);months.push(d.toISOString().slice(0,7))}
+  const fl=of(S.fuel,v.id),mm=months.map(m=>{const rs=fl.filter(r=>r.date.startsWith(m));const c=rs.reduce((a,r)=>a+ +r.cost,0),q=rs.reduce((a,r)=>a+vOut(+r.qty,v),0);return {m,c,p:q>0?c/q:null}});
+  const mxc=Math.max(...mm.map(x=>x.c),1),pp=mm.filter(x=>x.p);
+  const priceCh=pp.length>=2?(pp[pp.length-1].p/pp[0].p-1)*100:null;
+  const lastF=fl.slice().sort(byDate).pop(),lastP=lastF&&+lastF.qty>0?lastF.cost/vOut(+lastF.qty,v):null;
+  $('#view').innerHTML=`<h1 class="h1">Fuel analyzer</h1><p class="mut" style="margin:0 2px">${esc(vname(v))}</p>
+  ${segs.length?`<div class="grid3" style="margin-top:10px">
+   <div class="stat"><span class="sm mut">Average</span><b>${num(avg,1)}</b><span class="sm mut">${esc(U)}</span></div>
+   <div class="stat"><span class="sm mut">Best</span><b style="color:var(--ok)">${num(best.e,1)}</b><span class="sm mut">${fdate(best.r.date)}</span></div>
+   <div class="stat"><span class="sm mut">Worst</span><b style="color:var(--dn)">${num(worst.e,1)}</b><span class="sm mut">${fdate(worst.r.date)}</span></div></div>`:''}
+  <div class="sec"><h2>Efficiency trend</h2><span class="sm mut">${esc(U)}</span></div>
+  <div class="card">${segs.length>=2?lineChart(pts,avg,'var(--tl)')+`<p class="sm mut" style="margin:6px 0 0">Each dot is one full-to-full fill. The dashed line is your average. ${lowBetter?'Lower is better.':'Higher is better.'}</p>`:`<p style="margin:0">${segs.length?'One result so far.':'No results yet.'} Fill the tank to full and log it, twice or more. MOTRIVA needs two full fills to work out real efficiency, and does not guess.</p>`}</div>
+  ${odd.length?`<div class="sec"><h2>Fills to check</h2></div><div class="card" style="padding:2px 16px">${odd.map(x=>`<div class="al"><i class="dot" style="background:${x.k<1?'var(--wr)':'var(--info)'}"></i><div class="grow"><b>${fdate(x.r.date)} · ${esc(effTxt(fc.eff[x.r.id],v))}</b><div class="why">${x.k<1?`${num((1-x.k)*100)}% worse than your average. Common reasons: heavy traffic, low tyre pressure, a full load, AC use, or a typing mistake in the odometer.`:`${num((x.k-1)*100)}% better than your average. Check whether a fill-up was missed or a partial fill was saved as full.`}</div><button class="go" data-f="${x.r.id}">Open this fill</button></div></div>`).join('')}</div>`:''}
+  <div class="sec"><h2>Monthly fuel spend</h2><span class="sm mut">Last 12 months</span></div>
+  <div class="card">${mm.some(x=>x.c)?`<div class="bars" style="height:110px">${mm.map(x=>`<div class="b" title="${esc(mlabel(x.m)+': '+money(x.c,0))}" style="height:${Math.max(x.c/mxc*100,x.c?3:0)}%"><i style="height:100%;background:var(--tl)"></i></div>`).join('')}</div><div class="xl">${mm.map(x=>`<span>${mlabel(x.m).slice(0,3)}</span>`).join('')}</div>`:'<p style="margin:0">No fill-ups in the last 12 months.</p>'}
+  ${pp.length>=2?`<p class="sm" style="margin:10px 0 0">Price you paid per ${VU(v)}: <b>${money(pp[0].p,2)}</b> in ${mlabel(pp[0].m)}, <b>${money(pp[pp.length-1].p,2)}</b> in ${mlabel(pp[pp.length-1].m)} (${priceCh>=0?'up':'down'} ${num(Math.abs(priceCh),1)}%).</p>`:''}</div>
+  <div class="sec"><h2>Trip cost calculator</h2></div>
+  <div class="card"><form id="tc" novalidate>
+   <div class="fr">${inp('d',`Distance (${DU()})`,'number','','inputmode="decimal" placeholder="e.g. 120"')}${inp('ef',`Efficiency (${U})`,'number',avg?num(avg,1).replace(/,/g,''):'','inputmode="decimal"')}</div>
+   <div class="fr">${inp('pr',`Price per ${VU(v)}`,'number',lastP?lastP.toFixed(2):'','inputmode="decimal"')}${inp('ppl','Split between people','number','1','inputmode="numeric" min="1"')}</div>
+   <label class="sm" style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" name="rt"> Return trip (double the distance)</label>
+   <div class="calcbox" id="tco"><span class="sm mut">Enter a distance to see the cost.</span></div>
+   <p class="sm mut" style="margin:8px 0 0">${avg?'Efficiency and price start from your own records. You can change them.':'Enter your efficiency and fuel price.'}</p></form></div>
+  <div class="sec"><h2>Monthly budget</h2></div>
+  <div class="card"><form id="bg" novalidate>${inp('b','Fuel money per month','number','','inputmode="decimal" placeholder="e.g. 10000"')}<div class="calcbox" id="bgo"><span class="sm mut">${avg&&lastP?'Enter an amount to see how far it takes you.':'Needs your average efficiency and a fill-up with a price.'}</span></div></form></div>`;
+  const vw=$('#view');
+  vw.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>fuelForm(S.fuel.find(r=>r.id===b.dataset.f)));
+  const tc=$('#tc'),out=$('#tco');
+  const calc=()=>{const d=+tc.d.value*(tc.rt.checked?2:1),ef=effIn(+tc.ef.value,v),pr=+tc.pr.value,n=Math.max(1,Math.round(+tc.ppl.value||1));
+    if(!(d>0)){out.innerHTML='<span class="sm mut">Enter a distance to see the cost.</span>';return}
+    if(!(ef>0)||!(pr>0)){out.innerHTML='<span class="sm mut">Add efficiency and price too.</span>';return}
+    const q=vOut(dIn(d)/ef,v),c=q*pr;
+    out.innerHTML=`<span class="sm mut">Fuel needed</span><b class="k">${num(q,1)} ${VU(v)}</b><span class="sm mut">Cost</span><b class="k" style="color:var(--tl)">${money(c,0)}</b>${n>1?`<span class="sm">${money(c/n,0)} each for ${n} people</span>`:''}`};
+  tc.oninput=calc;tc.onchange=calc;tc.onsubmit=e=>e.preventDefault();
+  const bg=$('#bg'),bo=$('#bgo');bg.onsubmit=e=>e.preventDefault();
+  bg.oninput=()=>{const b=+bg.b.value;if(!(b>0)||!fc.avg||!lastP)return;const q=b/lastP,km=vIn(q,v)*fc.avg;bo.innerHTML=`<span class="sm mut">That buys about</span><b class="k">${num(q,1)} ${VU(v)}</b><span class="sm mut">Distance at your average</span><b class="k" style="color:var(--tl)">${num(dOut(km))} ${DU()}</b><span class="sm">About ${num(dOut(km)/30,0)} ${DU()} a day. Based on your last price of ${money(lastP,2)}.</span>`};
+};
+
 VIEWS.fuel=()=>{
   const v=V(),fc=fuelCalc(v.id),list=fc.list.slice().reverse();
   const yr=list.filter(r=>dDiff(r.date,today())<=365);
@@ -880,12 +1051,12 @@ VIEWS.fuel=()=>{
    <div class="stat"><span class="sm mut">Bought, 12 mo</span><b>${num(vOut(qty,v))}</b><span class="sm mut">${VU(v)}</span></div>
    <div class="stat"><span class="sm mut">Cost per ${DU()}</span><b>${costPer?money(costPer,2):'—'}</b></div>
   </div>
-  <button class="btn full" style="margin-top:12px" id="add">${ic('plus')}${isEV(v)?'Add charge':'Add fill-up'}</button>
+  <div class="acts" style="margin-top:12px"><button class="btn sec2" id="anz">${ic('gauge')}Analyzer</button><button class="btn" id="add">${ic('plus')}${isEV(v)?'Add charge':'Add fill-up'}</button></div>
   ${habits}
   ${stRows.length>1?`<div class="sec"><h2>Price by ${isEV(v)?'location':'station'}</h2><span class="sm mut">Average per ${VU(v)}</span></div><div class="card">${stRows.map(x=>`<div class="hb"><div class="t"><span>${esc(x.s)} <span class="mut sm">· ${x.n} fills</span></span><span>${money(x.p,2)}</span></div><div class="tr"><i style="width:${x.p/stMax*100}%;background:${x.p===stMin?'var(--tl)':'#4c7dff'}"></i></div></div>`).join('')}<p class="sm mut" style="margin:10px 0 0">Cheapest for you: <b>${esc(stRows.find(x=>x.p===stMin).s)}</b>, based on your own receipts.</p></div>`:''}
   <div class="sec"><h2>History</h2><span class="sm mut">${list.length} records</span></div>
   <div class="card" style="padding:4px 16px">${list.length?list.map(r=>`<button class="row" data-id="${r.id}"><div class="ic">${ic('fuel')}</div><div class="grow"><b>${num(vOut(r.qty,v),2)} ${VU(v)} ${r.full?'':'<span class="pill p-n">Partial</span>'} ${r.missed?'<span class="pill p-wr">After a missed fill</span>':''}</b><div class="sm mut">${fdate(r.date)}${r.time?' '+esc(r.time):''} · ${num(dOut(r.odo))} ${DU()}</div>${r.station||r.pay?`<div class="sm mut">${esc([r.station,r.pay].filter(Boolean).join(' · '))}${r.img?' · receipt':''}</div>`:''}${fc.eff[r.id]?`<div class="sm" style="color:var(--tl);font-weight:700">${esc(effTxt(fc.eff[r.id],v))}</div>`:''}</div><div class="rt">${money(r.cost)}<div class="sm mut" style="font-weight:500">${money(r.cost/vOut(r.qty,v),2)}/${VU(v)}</div></div></button>`).join(''):'<div class="empty">No fill-ups yet.</div>'}</div>`;
-  $('#add').onclick=()=>fuelForm();
+  $('#add').onclick=()=>fuelForm();$('#anz').onclick=()=>go('analyzer');
   $('#view').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>fuelForm(S.fuel.find(r=>r.id===b.dataset.id)));
   $('#view').querySelectorAll('.bars .b').forEach(b=>b.onclick=()=>{$('#view').querySelectorAll('.bars .b').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('#bt').textContent=b.dataset.t});
 };
@@ -953,7 +1124,7 @@ VIEWS.insights=()=>{
 };
 
 VIEWS.more=()=>{
-  const items=[['garage','car','My garage','All vehicles, switch, edit, archive'],['passport','shield','Vehicle passport','Full history and shareable report'],['docs','doc','Documents','Papers, expiry dates and renewals'],['trips','odo','Trip log','Business and personal trips'],['assistant','spark','Assistant','Log records by typing in plain words'],['settings','gear','Settings','Account, units, theme, backup']];
+  const items=[['garage','car','My garage','All vehicles, switch, edit, archive'],['passport','shield','Vehicle passport','Full history and shareable report'],['docs','doc','Documents','Papers, expiry dates and renewals'],['trips','odo','Trip log','Business and personal trips'],['analyzer','gauge','Fuel analyzer','Trends, trip cost and budget'],['nearby','pin','Nearby and navigation','Fuel, workshops, saved places'],['assistant','spark','Assistant','Log records by typing in plain words'],['settings','gear','Settings','Account, units, theme, backup']];
   $('#view').innerHTML=`<h1 class="h1">More</h1><div class="card" style="padding:4px 16px">${items.map(([k,i,t,s])=>`<a class="row" href="#${k}" style="color:inherit;text-decoration:none"><div class="ic">${ic(i)}</div><div class="grow"><b>${t}</b><div class="sm mut">${s}</div></div><span class="mut">›</span></a>`).join('')}</div>`;
 };
 
@@ -1142,7 +1313,7 @@ VIEWS.settings=()=>{
   <div class="card" style="padding:4px 16px">
    <a class="row" href="privacy.html" style="color:inherit;text-decoration:none"><div class="ic">${ic('shield')}</div><div class="grow"><b>Privacy policy</b><div class="sm mut">What is stored and where</div></div><span class="mut">›</span></a>
    <div class="row"><div class="ic">${ic('bell')}</div><div class="grow"><b>Contact</b><div class="sm mut">motriva2@gmail.com</div></div></div>
-   <div class="row"><div class="ic">${ic('spark')}</div><div class="grow"><b>MOTRIVA 1.2.0</b><div class="sm mut">Free test version</div></div></div>
+   <div class="row"><div class="ic">${ic('spark')}</div><div class="grow"><b>MOTRIVA 1.3.0</b><div class="sm mut">Free test version</div></div></div>
   </div>`;
   drawAcct();
   const ib=$('#inst');if(ib)ib.onclick=async()=>{const p=window.__mtvPrompt;if(!p)return;p.prompt();try{await p.userChoice}catch(e){}window.__mtvPrompt=null;ib.hidden=true};
