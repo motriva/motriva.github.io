@@ -1,5 +1,5 @@
 // MOTRIVA service worker. Change VERSION on every release so users get the new files.
-const VERSION = 'motriva-v1.1.0';
+const VERSION = 'motriva-v1.2.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './privacy.html', './config.js', './cloud.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 

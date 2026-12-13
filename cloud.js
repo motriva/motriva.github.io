@@ -2,7 +2,7 @@
 // The app always saves on the phone first. When signed in, it also saves one copy per user
 // in Firestore at users/{uid}. Document photos are not uploaded.
 const SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const cfg = window.MOTRIVA_FIREBASE || {};
 const C = window.MTVCloud = { configured: !!cfg.apiKey, status: 'loading', user: null, last: null, error: null, conflict: null };
 const emit = () => window.dispatchEvent(new Event('mtv-cloud'));
@@ -46,7 +46,7 @@ if (!C.configured) {
 
     const strip = s => {
       const c = JSON.parse(JSON.stringify(s));
-      c.docs = (c.docs || []).map(d => ({ ...d, img: d.img ? '__local__' : '' }));
+      for (const k of ['docs', 'fuel', 'services', 'vehicles']) c[k] = (c[k] || []).map(d => ({ ...d, img: d.img ? '__local__' : '' }));
       delete c.ui;
       return c;
     };
